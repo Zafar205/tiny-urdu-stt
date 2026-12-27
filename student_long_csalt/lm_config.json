@@ -1,0 +1,12 @@
+{
+ "lm": "plus_subs_web",
+ "alpha": 0.3,
+ "beta": 2.0,
+ "unk": -1.5,
+ "CER": 12.5,
+ "WER": 23.44,
+ "CER_spelling": 12.49,
+ "WER_spelling": 23.36,
+ "file": "lm.arpa.gz",
+ "beam": 64
+}

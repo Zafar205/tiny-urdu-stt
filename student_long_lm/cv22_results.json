@@ -1,0 +1,10 @@
+{
+ "student_greedy": {
+  "CER_nospace": 15.2,
+  "WER": 38.7
+ },
+ "student_lm": {
+  "CER_nospace": 14.2,
+  "WER": 34.6
+ }
+}

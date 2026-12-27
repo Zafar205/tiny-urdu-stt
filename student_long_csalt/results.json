@@ -1,0 +1,77 @@
+{
+ "csalt": {
+  "clips": 471,
+  "greedy": {
+   "CER": 13.79,
+   "WER": 27.8,
+   "CER_spelling": 13.71,
+   "WER_spelling": 27.12
+  },
+  "old_LM": {
+   "CER": 13.03,
+   "WER": 24.4,
+   "CER_spelling": 12.93,
+   "WER_spelling": 23.7
+  },
+  "new_LM": {
+   "CER": 12.68,
+   "WER": 23.55,
+   "CER_spelling": 12.59,
+   "WER_spelling": 22.86
+  },
+  "WER_change_greedy_to_new_LM_95pct": [
+   -4.7,
+   -3.84
+  ]
+ },
+ "dev": {
+  "clips": 300,
+  "greedy": {
+   "CER": 13.38,
+   "WER": 27.0,
+   "CER_spelling": 13.38,
+   "WER_spelling": 26.91
+  }
+ },
+ "train_clips": {
+  "clips": 300,
+  "greedy": {
+   "CER": 9.7,
+   "WER": 21.53,
+   "CER_spelling": 9.7,
+   "WER_spelling": 21.42
+  }
+ },
+ "urduspeech300": {
+  "clips": 300,
+  "greedy": {
+   "CER": 15.21,
+   "WER": 30.55,
+   "CER_spelling": 15.13,
+   "WER_spelling": 30.32
+  },
+  "old_LM": {
+   "CER": 14.39,
+   "WER": 26.37,
+   "CER_spelling": 14.31,
+   "WER_spelling": 26.1
+  },
+  "new_LM": {
+   "CER": 13.85,
+   "WER": 25.03,
+   "CER_spelling": 13.75,
+   "WER_spelling": 24.75
+  }
+ },
+ "chosen_lm": {
+  "lm": "plus_subs_web",
+  "alpha": 0.3,
+  "beta": 2.0,
+  "unk": -1.5,
+  "CER": 12.5,
+  "WER": 23.44,
+  "CER_spelling": 12.49,
+  "WER_spelling": 23.36,
+  "MB": 194.1
+ }
+}
