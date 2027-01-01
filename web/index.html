@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny Urdu ASR · UnityAlgo</title>
-<meta name="description" content="Speak Urdu and get it as text. A tiny speech model that runs in your browser, so your voice never leaves your device.">
+<meta name="description" content="Speak Urdu and get it as text. A small speech model that runs in your browser, so your voice never leaves your device.">
 <meta property="og:title" content="Tiny Urdu ASR: speak Urdu, get text">
-<meta property="og:description" content="A 4.48M-parameter Urdu speech model that runs entirely in your browser.">
+<meta property="og:description" content="A 61M-parameter Urdu speech model, only 34 MB to download, that runs entirely in your browser.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#faf6f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110e0e" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="unityalgo-logo.png">
 <link rel="preload" href="fonts/nastaliq.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
@@ -22,10 +22,10 @@
     <a class="brand" href="https://unityalgo.com"><img src="unityalgo-logo.png" alt="" width="32" height="32"><span>UnityAlgo</span></a>
     <p class="kicker">Open experiment</p>
     <h1>Tiny Urdu ASR</h1>
-    <p class="lead">A very small Urdu speech recognizer. Speak everyday Urdu and it writes what you said, right here in your browser. Your voice never leaves this page.</p>
+    <p class="lead">A small Urdu speech recognizer. Speak everyday Urdu, or Urdu mixed with English, and it writes what you said, right here in your browser. Your voice never leaves this page.</p>
     <ul class="facts">
-      <li><b>4,479,922</b> parameters</li>
-      <li><b>13.5 MB</b> downloaded once</li>
+      <li><b>61.4 million</b> parameters</li>
+      <li><b>34 MB</b> downloaded once</li>
       <li><b>0</b> servers, runs on your device</li>
     </ul>
   </header>
@@ -38,7 +38,7 @@
       <div class="loading" id="loading">
         <p id="loadtext" role="status">Checking for the model</p>
         <progress id="bar" max="1" value="0" hidden aria-label="Model download"></progress>
-        <p id="loadnote">If it isn't in this browser yet, the 13.5 MB download starts by itself.</p>
+        <p id="loadnote">If it isn't in this browser yet, the 34 MB download starts by itself.</p>
         <button id="retry" class="chip" hidden>Try again</button>
       </div>
       <canvas id="wave" aria-hidden="true"></canvas>
@@ -57,9 +57,9 @@
 
   <section class="info" id="about">
     <h2>How it works</h2>
-    <p>Your recording is turned into sound features, and a small Conformer network reads them and spells out Urdu letters. A language model then picks the most likely words. All of it runs on your device, and nothing is uploaded.</p>
+    <p>Your recording is turned into sound features, and a Zipformer network reads them and writes the words, in Urdu or English letters. It is Telegram's TinyASR, fine-tuned on about 92 hours of Urdu and mixed Urdu/English speech, then blended with the original. All of it runs on your device, and nothing is uploaded.</p>
     <p>The first visit downloads the model and saves it in your browser. After that the page opens without downloading it again, even with no internet.</p>
-    <p>It works best with one person speaking clearly. Recordings can be two minutes long, and files up to ten. Expect mistakes: in everyday conversation it gets about 24% of words wrong, often by a single letter. Loud streets, names, and English words mixed into Urdu are harder.</p>
+    <p>It works best with one person speaking clearly. Recordings can be two minutes long, and files up to ten. Expect mistakes: in everyday conversation it gets about 12% of words wrong, and about 18% when Urdu and English are mixed. Loud streets and names are harder.</p>
   </section>
 
   <section class="info">
@@ -71,24 +71,26 @@
         <tr><td>Whisper-tiny</td><td>39M</td><td>60.5%</td></tr>
         <tr><td>Whisper-small</td><td>244M</td><td>31.3%</td></tr>
         <tr><td>Whisper-medium</td><td>769M</td><td>27.2%</td></tr>
-        <tr class="me"><td>Tiny Urdu ASR</td><td>4.48M + LM</td><td>24.4%</td></tr>
+        <tr><td>Our first model</td><td>4.48M + LM</td><td>24.4%</td></tr>
+        <tr><td>TinyASR, before our training</td><td>61M</td><td>16.7%</td></tr>
         <tr><td>Whisper-large-v3</td><td>1,550M</td><td>16.3%</td></tr>
+        <tr class="me"><td>Tiny Urdu ASR</td><td>61M</td><td>12.2%</td></tr>
       </tbody>
     </table>
 
-    <p class="small">LM is a small language model that helps choose likely words. All outputs were scored with the same text clean-up. Whisper-tiny, small and medium were tuned for Urdu. Their outputs were published with <a href="https://arxiv.org/abs/2409.11252">WER We Stand</a> and used no added language model. Ours was measured on a computer with a nearly identical language model, not on this page.</p>
+    <p class="small">LM is a small language model that helped our first model choose likely words. All outputs were scored with the same text clean-up. Whisper-tiny, small and medium were tuned for Urdu. Their outputs were published with <a href="https://arxiv.org/abs/2409.11252">WER We Stand</a> and used no added language model. Ours was measured on a computer with the same model file, not on this page.</p>
   </section>
 
   <footer>
     <p class="by">Built by <a href="https://unityalgo.com">UnityAlgo</a></p>
-    <h2>Licences and credits, for non-commercial use only</h2>
+    <h2>Licences and credits</h2>
     <ul>
-      <li>Trained from scratch on labels written by <a href="https://huggingface.co/Loudness-ai/urdu-sukhan-asr-v1">Urdu Sukhan ASR</a> (CC BY-NC 4.0) and checked with <a href="https://huggingface.co/kingabzpro/whisper-large-v3-urdu">whisper-large-v3-urdu</a> (Apache 2.0). Please do not use this model commercially.</li>
-      <li>Training audio from <a href="https://huggingface.co/datasets/ASLP-lab/UrduSpeech">UrduSpeech</a> (CC BY 4.0). The sample clip is from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> (CC BY 4.0).</li>
-      <li>Runs with <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> (MIT).</li>
+      <li>The model and engine are <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> by Telegram (<a href="tinyasr-license.txt">Apache 2.0</a>). We changed the model: it was fine-tuned for Urdu and blended with the original.</li>
+      <li>Fine-tuning audio and transcripts from <a href="https://huggingface.co/datasets/ASLP-lab/UrduSpeech">UrduSpeech</a> (CC BY 4.0). The sample clip is from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> (CC BY 4.0).</li>
+      <li>Speech is detected with <a href="https://github.com/snakers4/silero-vad">Silero VAD</a> (MIT).</li>
     </ul>
   </footer>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,2 +1,8 @@
 model
 .env*
+# The first model (4.48M Conformer): kept in the project, no longer used by the page
+assets/speech.*.bin
+assets/lm.*.bin
+assets/runtime.*.bin
+assets/manifest.js
+vendor

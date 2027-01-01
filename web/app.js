@@ -23,7 +23,7 @@ function failed() {
 let worker, retry = null;
 function start() {
   retry = null; ready = false; $("bar").hidden = $("retry").hidden = true; setState("loading");
-  loading("Checking for the model", "If it isn't in this browser yet, the 13.5 MB download starts by itself."); worker = new Worker("worker.js?v=3"); watch(20);
+  loading("Checking for the model", "If it isn't in this browser yet, the 34 MB download starts by itself."); worker = new Worker("worker.js?v=4"); watch(20);
   worker.onmessage = ({ data: m }) => {
     if (!ready) watch(m.type === "starting" ? 90 : 30);
     if (m.type === "progress") {
@@ -43,7 +43,7 @@ function start() {
     else if (m.type === "result") {
       window.__last = m; setState(m.text ? "done" : "empty"); showText(m.text);
       say(m.text ? `${m.sec.toFixed(1)} seconds of audio, written in ${(m.ms / 1000).toFixed(1)} seconds. You can edit the text.`
-                 : "No speech was heard. Move closer to the microphone and record again.");
+                 : "Nothing was recognised. Please say it again, a little closer to the microphone.");
     }
   };
   worker.onerror = (e) => { e.preventDefault(); console.error(e.message); if (!ready) failed(); };      // the worker's own files didn't load
