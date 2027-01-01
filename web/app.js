@@ -13,6 +13,11 @@ function loading(text, sub) { $("loadtext").textContent = text; $("loadnote").te
 function showText(t) { out.value = t; fit(); const has = !!t.trim(); $("copy").hidden = $("clear").hidden = !has; }
 function fit() { out.style.height = "auto"; out.style.height = out.scrollHeight + "px"; }
 
+function showLive(done, open) {      // settled words are dark, words that may still change are grey
+  const a = document.createElement("span"), b = document.createElement("span"); a.textContent = done && open ? done + " " : done; b.textContent = open; b.className = "open";
+  $("live").replaceChildren(a, b); board.classList.toggle("speaking", !!(done || open)); $("live").scrollTop = $("live").scrollHeight;
+}
+
 let timer = 0;
 function watch(sec) { clearTimeout(timer); timer = setTimeout(failed, sec * 1000); }      // never wait in silence: no news for this long means it is stuck
 function failed() {
@@ -23,7 +28,7 @@ function failed() {
 let worker, retry = null;
 function start() {
   retry = null; ready = false; $("bar").hidden = $("retry").hidden = true; setState("loading");
-  loading("Checking for the model", "If it isn't in this browser yet, the 34 MB download starts by itself."); worker = new Worker("worker.js?v=4"); watch(20);
+  loading("Checking for the model", "If it isn't in this browser yet, the 34 MB download starts by itself."); worker = new Worker("worker.js?v=7"); watch(20);
   worker.onmessage = ({ data: m }) => {
     if (!ready) watch(m.type === "starting" ? 90 : 30);
     if (m.type === "progress") {
@@ -39,10 +44,13 @@ function start() {
       console.error(m.message); failed();
     } else if (m.id !== job) return;
     else if (m.type === "partial") showText(m.text);
+    else if (m.type === "live") showLive(m.done, m.open);
+    else if (m.type === "live-error") { console.error(m.message); liveOn = false; }        // the whole recording is transcribed after Stop instead
     else if (m.type === "error") { setState("empty"); say("That recording couldn't be transcribed. Try a shorter one.", true); console.error(m.message); }
     else if (m.type === "result") {
       window.__last = m; setState(m.text ? "done" : "empty"); showText(m.text);
-      say(m.text ? `${m.sec.toFixed(1)} seconds of audio, written in ${(m.ms / 1000).toFixed(1)} seconds. You can edit the text.`
+      if (m.text && m.live) say(`${m.sec.toFixed(1)} seconds of speech. You can edit the text.`);
+      else say(m.text ? `${m.sec.toFixed(1)} seconds of audio, written in ${(m.ms / 1000).toFixed(1)} seconds. You can edit the text.`
                  : "Nothing was recognised. Please say it again, a little closer to the microphone.");
     }
   };
@@ -95,7 +103,18 @@ async function use(blob) {
 }
 
 // ---- recording, with the voice drawn in the text field
-let mr = null, stopDraw = null;
+let mr = null, stopDraw = null, liveOn = false;
+async function listen(stream, id) {      // send the microphone to the model while the person speaks; returns a function that ends it
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    await ctx.audioWorklet.addModule("mic.js?v=7"); await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, "mic", { numberOfOutputs: 1 }); let ended;
+    const end = new Promise((r) => { ended = r; });
+    node.port.onmessage = ({ data: a }) => { if (!a) ended(); else if (a.length) worker.postMessage({ type: "live-audio", id, audio: a }, [a.buffer]); };
+    worker.postMessage({ type: "live-start", id }); src.connect(node); node.connect(ctx.destination);      // the node is silent
+    return async () => { node.port.postMessage("end"); await Promise.race([end, new Promise((r) => setTimeout(r, 500))]); ctx.close(); };
+  } catch (e) { ctx.close(); throw e; }
+}
 function draw(stream) {
   const cv = $("wave"), g = cv.getContext("2d"), ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser();
   an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
@@ -119,15 +138,20 @@ rec.onclick = async () => {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
   catch (e) { say(e.name === "NotAllowedError" ? "Microphone access is blocked. Allow it in your browser's site settings, then press Record." : "No microphone was found. Connect one, or choose an audio file.", true); return; }
   finally { rec.disabled = false; }
-  const chunks = [], t0 = Date.now(); job++; $("player").pause();
+  const chunks = [], t0 = Date.now(), mine = ++job; $("player").pause(); showLive("", "");
+  let stopLive = null; const starting = listen(stream, mine).then((f) => { stopLive = f; liveOn = true; }, (e) => { console.error(e); liveOn = false; });
   mr = new MediaRecorder(stream); mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const clock = () => { const s = Math.floor((Date.now() - t0) / 1000); $("time").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if (s >= MAX_REC) mr.stop(); };
   const tick = setInterval(clock, 250);
-  mr.onstop = () => {
-    clearInterval(tick); stopDraw(); stream.getTracks().forEach((t) => t.stop()); rec.setAttribute("aria-pressed", "false"); $("reclabel").textContent = "Record";
-    use(new Blob(chunks, { type: mr.mimeType }));
+  mr.onstop = async () => {
+    clearInterval(tick); stopDraw(); rec.disabled = true; await starting; if (stopLive) await stopLive(); rec.disabled = !ready; stream.getTracks().forEach((t) => t.stop()); rec.setAttribute("aria-pressed", "false"); $("reclabel").textContent = "Record";
+    const blob = new Blob(chunks, { type: mr.mimeType });
+    if (!liveOn || mine !== job) { worker.postMessage({ type: "live-cancel" }); if (mine === job) use(blob); return; }
+    if (playUrl) URL.revokeObjectURL(playUrl);
+    playUrl = URL.createObjectURL(blob); $("player").src = playUrl; $("player").hidden = false;
+    setState("working"); say("Finishing the last words"); worker.postMessage({ type: "live-stop", id: mine });
   };
-  showText(""); $("player").hidden = true; setState("recording"); rec.setAttribute("aria-pressed", "true"); $("reclabel").textContent = "Stop"; clock(); say("Listening. Press Stop when you finish.");
+  showText(""); $("player").hidden = true; setState("recording"); rec.setAttribute("aria-pressed", "true"); $("reclabel").textContent = "Stop"; clock(); say("Listening. Grey words can still change, black words are final. Press Stop when you finish.");
   stopDraw = draw(stream); mr.start(1000);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to clear the model
 };
